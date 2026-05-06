@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedExpert - Interactive Expert System</title>
+    <style>
+        :root {
+            --bg: #101315;
+            --bg-soft: #14191d;
+            --surface: rgba(24, 29, 33, 0.92);
+            --surface-2: #20272c;
+            --surface-3: #263036;
+            --border: #344047;
+            --border-soft: rgba(255, 255, 255, 0.08);
+            --text: #f5f7fa;
+            --text-soft: #c8d0d5;
+            --muted: #95a1a8;
+            --brand: #2dd4bf;
+            --brand-strong: #14b8a6;
+            --brand-soft: rgba(45, 212, 191, 0.16);
+            --brand-border: rgba(45, 212, 191, 0.38);
+            --accent: #f59e0b;
+            --accent-soft: rgba(245, 158, 11, 0.16);
+            --success: #22c55e;
+            --success-soft: rgba(34, 197, 94, 0.16);
+            --danger: #fb7185;
+            --danger-soft: rgba(251, 113, 133, 0.15);
+            --shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background:
+                linear-gradient(135deg, rgba(45, 212, 191, 0.09), transparent 34%),
+                linear-gradient(315deg, rgba(245, 158, 11, 0.08), transparent 42%),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            color: inherit;
+        }
+
+        .app-shell {
+            width: min(1440px, 100%);
+            margin: 0 auto;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid var(--border-soft);
+            background: rgba(16, 19, 21, 0.88);
+            backdrop-filter: blur(18px);
+        }
+
+        .topbar {
+            min-height: 64px;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--brand-soft);
+            border: 1px solid var(--brand-border);
+            flex: 0 0 auto;
+        }
+
+        .brand-copy {
+            min-width: 0;
+        }
+
+        .brand-copy h1 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: 0;
+        }
+
+        .brand-copy p {
+            margin: 1px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            min-height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--border-soft);
+            background: var(--surface-2);
+            color: var(--text-soft);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0;
+            white-space: nowrap;
+        }
+
+        .badge.brand {
+            border-color: var(--brand-border);
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+
+        .badge.success {
+            border-color: rgba(34, 197, 94, 0.36);
+            background: var(--success-soft);
+            color: #5ee88c;
+        }
+
+        .badge.accent {
+            border-color: rgba(245, 158, 11, 0.34);
+            background: var(--accent-soft);
+            color: #f8c76b;
+        }
+
+        main {
+            padding: 18px 24px 36px;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) minmax(270px, 320px);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .panel {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 16px 13px;
+            border-bottom: 1px solid var(--border-soft);
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .panel-title {
+            min-width: 0;
+        }
+
+        .panel-title h2 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .panel-title p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .panel-body {
+            padding: 16px;
+        }
+
+        .symptom-panel {
+            position: sticky;
+            top: 82px;
+        }
+
+        .symptom-list {
+            max-height: calc(100vh - 260px);
+            min-height: 320px;
+            overflow: auto;
+            padding: 14px;
+        }
+
+        .group {
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .group:last-child {
+            border-bottom: 0;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .group-header {
+            width: 100%;
+            min-height: 38px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 8px;
+            cursor: pointer;
+            color: var(--text-soft);
+            font-weight: 800;
+        }
+
+        .group-header:hover {
+            background: var(--surface-2);
+        }
+
+        .group-meta {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .chevron {
+            width: 18px;
+            height: 18px;
+            display: inline-grid;
+            place-items: center;
+            transition: transform 0.18s ease;
+        }
+
+        .group.collapsed .chevron {
+            transform: rotate(-90deg);
+        }
+
+        .chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 6px 0;
+        }
+
+        .group.collapsed .chip-grid {
+            display: none;
+        }
+
+        .chip {
+            min-height: 31px;
+            max-width: 100%;
+            border: 1px solid var(--border-soft);
+            border-radius: 7px;
+            background: var(--surface-2);
+            padding: 6px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            color: var(--text-soft);
+            font-size: 12px;
+            font-weight: 700;
+            transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+        }
+
+        .chip:hover {
+            border-color: var(--brand-border);
+            color: var(--brand);
+            transform: translateY(-1px);
+        }
+
+        .chip.selected {
+            border-color: var(--brand-border);
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+
+        .chip .check {
+            width: 15px;
+            height: 15px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            display: grid;
+            place-items: center;
+            font-size: 10px;
+            line-height: 1;
+            flex: 0 0 auto;
+        }
+
+        .action-block {
+            border-top: 1px solid var(--border-soft);
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .selected-facts {
+            min-height: 48px;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .fact-pill {
+            border: 1px solid var(--brand-border);
+            border-radius: 6px;
+            background: var(--brand-soft);
+            color: var(--brand);
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn {
+            min-height: 42px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 9px 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 850;
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-bottom: 8px;
+            background: var(--brand-strong);
+            color: #031715;
+            box-shadow: 0 10px 22px rgba(20, 184, 166, 0.22);
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            border-color: var(--border-soft);
+            color: var(--text-soft);
+        }
+
+        .empty-state {
+            min-height: 300px;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 28px;
+            color: var(--muted);
+        }
+
+        .empty-state strong {
+            display: block;
+            color: var(--text-soft);
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .summary-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .metric {
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: var(--surface-2);
+            padding: 10px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .metric strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 18px;
+        }
+
+        .alert {
+            border: 1px solid rgba(251, 113, 133, 0.32);
+            border-radius: 8px;
+            background: var(--danger-soft);
+            color: #ffb4c0;
+            padding: 11px 12px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .result-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .result-card,
+        .trace-card,
+        .quiz-card {
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: var(--surface-2);
+        }
+
+        .result-card {
+            padding: 14px;
+            animation: fadeInUp 0.22s ease both;
+        }
+
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .result-top h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .result-top p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .score-ring {
+            width: 58px;
+            height: 58px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--brand) var(--value), var(--surface-3) 0);
+            position: relative;
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--text);
+        }
+
+        .score-ring::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            background: var(--surface-2);
+        }
+
+        .score-ring span {
+            position: relative;
+        }
+
+        .progress {
+            height: 7px;
+            margin: 13px 0;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--surface-3);
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            width: var(--value);
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--brand-strong), var(--accent));
+        }
+
+        .result-card p.description {
+            margin: 0;
+            color: var(--text-soft);
+            font-size: 13px;
+        }
+
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .evidence-box {
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.035);
+            padding: 10px;
+            min-width: 0;
+        }
+
+        .evidence-box h4 {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .mini-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .mini-pill {
+            border-radius: 5px;
+            padding: 3px 6px;
+            background: var(--surface-3);
+            color: var(--text-soft);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .mini-pill.good {
+            background: var(--success-soft);
+            color: #78ee9d;
+        }
+
+        .mini-pill.missed {
+            background: var(--accent-soft);
+            color: #f8c76b;
+        }
+
+        .tab-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            min-height: 34px;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .tab-btn.active {
+            border-color: var(--brand-border);
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+
+        .arch-flow {
+            display: grid;
+            gap: 10px;
+        }
+
+        .flow-node {
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: var(--surface-2);
+            padding: 12px;
+        }
+
+        .flow-node strong {
+            display: block;
+            color: var(--brand);
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .flow-node span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .flow-arrow {
+            height: 18px;
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+        }
+
+        .trace-list {
+            display: grid;
+            gap: 9px;
+        }
+
+        .trace-card {
+            padding: 10px;
+        }
+
+        .trace-card.fired {
+            border-color: var(--brand-border);
+            background: rgba(45, 212, 191, 0.09);
+        }
+
+        .trace-card header {
+            position: static;
+            border: 0;
+            background: transparent;
+            backdrop-filter: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0;
+        }
+
+        .trace-card strong {
+            font-size: 12px;
+        }
+
+        .trace-card p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .quiz-section {
+            padding: 0 24px 46px;
+        }
+
+        .quiz-panel {
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .quiz-intro {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-soft);
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .quiz-intro h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .quiz-intro p {
+            margin: 4px 0 0;
+            color: var(--muted);
+        }
+
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .quiz-card {
+            padding: 14px;
+        }
+
+        .quiz-card h3 {
+            margin: 0 0 12px;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .option-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .quiz-option {
+            width: 100%;
+            min-height: 38px;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.035);
+            padding: 9px 10px;
+            cursor: pointer;
+            color: var(--text-soft);
+            text-align: left;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .quiz-option:hover:not(:disabled) {
+            border-color: var(--brand-border);
+            color: var(--brand);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--brand-border);
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+
+        .quiz-option.correct {
+            border-color: rgba(34, 197, 94, 0.45);
+            background: var(--success-soft);
+            color: #7af09f;
+        }
+
+        .quiz-option.wrong {
+            border-color: rgba(251, 113, 133, 0.42);
+            background: var(--danger-soft);
+            color: #ffb4c0;
+        }
+
+        .quiz-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 0 16px 20px;
+        }
+
+        .score-box {
+            display: none;
+            min-width: min(100%, 310px);
+            border: 1px solid var(--brand-border);
+            border-radius: 8px;
+            background: var(--brand-soft);
+            padding: 12px 16px;
+            text-align: center;
+        }
+
+        .score-box strong {
+            display: block;
+            color: var(--brand);
+            font-size: 28px;
+            line-height: 1.1;
+        }
+
+        .score-box span {
+            color: var(--text-soft);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-soft);
+            padding: 20px 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1180px) {
+            .workspace {
+                grid-template-columns: minmax(260px, 330px) minmax(0, 1fr);
+            }
+
+            .knowledge-panel {
+                grid-column: 1 / -1;
+            }
+
+            .symptom-panel {
+                position: static;
+            }
+
+            .symptom-list {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .topbar,
+            .quiz-intro {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .status-row {
+                justify-content: flex-start;
+            }
+
+            .workspace,
+            .quiz-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-strip,
+            .evidence-grid {
+                grid-template-columns: 1fr;
+            }
+
+            main,
+            .quiz-section {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="app-shell topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M11 4.5h2v15h-2z" fill="#2dd4bf"/>
+                        <path d="M4.5 11h15v2h-15z" fill="#2dd4bf"/>
+                        <path d="M7 7.5c1.7-2 3.4-3 5-3s3.3 1 5 3c-1.7 2-3.4 3-5 3s-3.3-1-5-3Z" stroke="#f59e0b" stroke-width="1.4"/>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <h1>MedExpert</h1>
+                    <p>Clinical decision support expert system</p>
+                </div>
+            </div>
+            <div class="status-row" aria-live="polite">
+                <span class="badge success">System online</span>
+                <span class="badge" id="rule-count">9 rules</span>
+                <span class="badge brand" id="fact-count">0 facts</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-shell">
+        <div class="workspace">
+            <section class="panel symptom-panel" aria-labelledby="symptom-title">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h2 id="symptom-title">Symptom Input</h2>
+                        <p>Select the patient facts for the rule engine.</p>
+                    </div>
+                </div>
+                <div id="symptom-groups" class="symptom-list"></div>
+                <div class="action-block">
+                    <div id="selected-facts" class="selected-facts">No symptoms selected.</div>
+                    <button id="run-btn" class="btn btn-primary" type="button" disabled>Run Inference Engine</button>
+                    <div class="button-row">
+                        <button id="case-btn" class="btn btn-secondary" type="button">Load Case</button>
+                        <button id="reset-btn" class="btn btn-secondary" type="button">Reset</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel results-panel" aria-labelledby="results-title">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h2 id="results-title">Diagnostic Results</h2>
+                        <p id="results-meta">Waiting for selected facts.</p>
+                    </div>
+                    <span class="badge accent" id="engine-mode">Forward chaining</span>
+                </div>
+                <div id="results-container" class="panel-body"></div>
+            </section>
+
+            <section class="panel knowledge-panel" aria-labelledby="knowledge-title">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h2 id="knowledge-title">Knowledge View</h2>
+                        <p id="trace-meta">Architecture overview.</p>
+                    </div>
+                    <div class="tab-row" role="tablist" aria-label="Knowledge tabs">
+                        <button class="tab-btn active" type="button" data-tab="architecture" role="tab" aria-selected="true">Arch</button>
+                        <button class="tab-btn" type="button" data-tab="trace" role="tab" aria-selected="false">Trace</button>
+                    </div>
+                </div>
+                <div id="knowledge-content" class="panel-body"></div>
+            </section>
+        </div>
+    </main>
+
+    <section class="app-shell quiz-section" aria-labelledby="quiz-title">
+        <div class="quiz-panel">
+            <div class="quiz-intro">
+                <div>
+                    <h2 id="quiz-title">Knowledge Assessment</h2>
+                    <p>Answer all 10 MCQs to reveal your score.</p>
+                </div>
+                <span class="badge brand" id="quiz-progress">0 / 10 answered</span>
+            </div>
+            <div id="quiz-questions" class="quiz-grid"></div>
+            <div class="quiz-actions">
+                <button id="submit-quiz" class="btn btn-primary" type="button" disabled style="width: auto; margin: 0;">Submit Quiz</button>
+                <button id="retry-quiz" class="btn btn-secondary" type="button" style="display: none;">Retry Quiz</button>
+                <div id="score-box" class="score-box" aria-live="polite">
+                    <strong id="quiz-score">0 / 10</strong>
+                    <span id="quiz-message">Score will appear here.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        MedExpert academic prototype. Not for real medical diagnosis or treatment decisions.
+    </footer>
+
+    <script>
+        const SYMPTOMS = [
+            { id: "cough", label: "Cough", group: "Respiratory" },
+            { id: "sore_throat", label: "Sore throat", group: "Respiratory" },
+            { id: "runny_nose", label: "Runny nose", group: "Respiratory" },
+            { id: "sneezing", label: "Sneezing", group: "Respiratory" },
+            { id: "difficulty_breathing", label: "Difficulty breathing", group: "Respiratory" },
+            { id: "rapid_breathing", label: "Rapid breathing", group: "Respiratory" },
+            { id: "chest_pain", label: "Chest pain", group: "Respiratory" },
+            { id: "fever", label: "Fever", group: "Systemic" },
+            { id: "mild_fever", label: "Mild fever", group: "Systemic" },
+            { id: "chills", label: "Chills", group: "Systemic" },
+            { id: "sweating", label: "Sweating", group: "Systemic" },
+            { id: "fatigue", label: "Fatigue", group: "Systemic" },
+            { id: "body_ache", label: "Body ache", group: "Systemic" },
+            { id: "rash", label: "Skin rash", group: "Systemic" },
+            { id: "arm_pain", label: "Arm or jaw pain", group: "Systemic" },
+            { id: "rapid_heartbeat", label: "Rapid heartbeat", group: "Systemic" },
+            { id: "nausea", label: "Nausea", group: "Digestive" },
+            { id: "vomiting", label: "Vomiting", group: "Digestive" },
+            { id: "diarrhea", label: "Diarrhea", group: "Digestive" },
+            { id: "abdominal_pain", label: "Abdominal pain", group: "Digestive" },
+            { id: "loss_of_appetite", label: "Loss of appetite", group: "Digestive" },
+            { id: "headache", label: "Headache", group: "Neurological" },
+            { id: "severe_headache", label: "Severe headache", group: "Neurological" },
+            { id: "neck_stiffness", label: "Neck stiffness", group: "Neurological" },
+            { id: "sensitivity_to_light", label: "Light sensitivity", group: "Neurological" },
+            { id: "confusion", label: "Confusion", group: "Neurological" },
+            { id: "eye_pain", label: "Eye pain", group: "Neurological" },
+            { id: "visual_disturbance", label: "Visual disturbance", group: "Neurological" }
+        ];
+
+        const KNOWLEDGE_BASE = [
+            {
+                id: "influenza",
+                name: "Influenza",
+                category: "Respiratory",
+                required: ["fever", "cough", "body_ache"],
+                supporting: ["fatigue", "headache", "chills", "sore_throat", "runny_nose"],
+                description: "A contagious respiratory infection that often starts suddenly with fever, cough, and body aches."
+            },
+            {
+                id: "common_cold",
+                name: "Common Cold",
+                category: "Respiratory",
+                required: ["runny_nose", "sore_throat"],
+                supporting: ["cough", "sneezing", "mild_fever", "fatigue", "headache"],
+                description: "A mild upper respiratory tract infection usually linked with nasal symptoms and sore throat."
+            },
+            {
+                id: "pneumonia",
+                name: "Pneumonia",
+                category: "Respiratory",
+                required: ["fever", "cough", "difficulty_breathing"],
+                supporting: ["chest_pain", "fatigue", "chills", "rapid_breathing"],
+                description: "An infection that can inflame air sacs in the lungs and make breathing difficult."
+            },
+            {
+                id: "malaria",
+                name: "Malaria",
+                category: "Systemic",
+                required: ["fever", "chills", "sweating"],
+                supporting: ["body_ache", "headache", "nausea", "vomiting", "fatigue"],
+                description: "A mosquito-borne parasitic disease commonly associated with fever cycles, chills, and sweating."
+            },
+            {
+                id: "gastroenteritis",
+                name: "Gastroenteritis",
+                category: "Digestive",
+                required: ["nausea", "vomiting", "diarrhea"],
+                supporting: ["abdominal_pain", "fever", "fatigue", "loss_of_appetite"],
+                description: "Inflammation of the stomach and intestines, often causing vomiting and diarrhea."
+            },
+            {
+                id: "meningitis",
+                name: "Meningitis",
+                category: "Neurological",
+                required: ["severe_headache", "neck_stiffness", "fever"],
+                supporting: ["sensitivity_to_light", "nausea", "vomiting", "confusion"],
+                description: "Inflammation of membranes around the brain and spinal cord. It can require urgent care."
+            },
+            {
+                id: "cardiac_event",
+                name: "Cardiac Event",
+                category: "Systemic",
+                required: ["chest_pain", "difficulty_breathing"],
+                supporting: ["sweating", "nausea", "arm_pain", "fatigue", "rapid_heartbeat"],
+                description: "A heart-related emergency pattern that needs immediate professional medical assessment."
+            },
+            {
+                id: "dengue",
+                name: "Dengue Fever",
+                category: "Systemic",
+                required: ["fever", "severe_headache", "body_ache"],
+                supporting: ["rash", "eye_pain", "fatigue", "nausea", "vomiting"],
+                description: "A mosquito-borne viral illness that can involve high fever, severe headache, and body pain."
+            },
+            {
+                id: "migraine",
+                name: "Migraine",
+                category: "Neurological",
+                required: ["severe_headache", "sensitivity_to_light"],
+                supporting: ["nausea", "vomiting", "visual_disturbance", "neck_stiffness"],
+                description: "A recurring headache disorder that may include nausea, visual symptoms, and light sensitivity."
+            }
+        ];
+
+        const QUIZ = [
+            {
+                q: "What is an expert system?",
+                options: [
+                    "A system that replaces human intelligence completely",
+                    "A computer program that simulates the decision-making ability of a human expert",
+                    "A system used only for entertainment",
+                    "A database management system"
+                ],
+                a: 1
+            },
+            {
+                q: "Which component of an expert system contains domain-specific knowledge?",
+                options: ["User Interface", "Inference Engine", "Knowledge Base", "Compiler"],
+                a: 2
+            },
+            {
+                q: "The inference engine in an expert system is responsible for:",
+                options: ["Storing data", "Applying logical rules to the knowledge base", "Designing the interface", "Managing hardware"],
+                a: 1
+            },
+            {
+                q: "What type of knowledge represents facts and relationships?",
+                options: ["Procedural Knowledge", "Declarative Knowledge", "Heuristic Knowledge", "Meta Knowledge"],
+                a: 1
+            },
+            {
+                q: "Which of the following is a real-world application of expert systems?",
+                options: ["Video streaming", "Medical diagnosis", "Social media posting", "Gaming"],
+                a: 1
+            },
+            {
+                q: "Forward chaining is:",
+                options: ["Data-driven reasoning", "Goal-driven reasoning", "Random search", "Backtracking"],
+                a: 0
+            },
+            {
+                q: "Backward chaining is:",
+                options: ["Data-driven reasoning", "Goal-driven reasoning", "Linear search", "Sorting method"],
+                a: 1
+            },
+            {
+                q: "Which language is commonly used for developing expert systems?",
+                options: ["HTML", "Python", "LISP", "CSS"],
+                a: 2
+            },
+            {
+                q: "What is a rule in an expert system?",
+                options: ["A database entry", "A condition-action pair (IF-THEN)", "A programming error", "A user command"],
+                a: 1
+            },
+            {
+                q: "One major limitation of expert systems is:",
+                options: ["High speed", "Low accuracy", "Lack of common sense", "Easy maintenance"],
+                a: 2
+            }
+        ];
+
+        const GROUPS = ["Respiratory", "Systemic", "Digestive", "Neurological"];
+        const CASES = [
+            ["fever", "cough", "body_ache", "fatigue", "chills"],
+            ["runny_nose", "sore_throat", "sneezing", "cough"],
+            ["fever", "cough", "difficulty_breathing", "rapid_breathing"],
+            ["nausea", "vomiting", "diarrhea", "abdominal_pain"],
+            ["severe_headache", "neck_stiffness", "fever", "sensitivity_to_light"],
+            ["chest_pain", "difficulty_breathing", "sweating", "arm_pain"],
+            ["fever", "severe_headache", "body_ache", "rash", "eye_pain"]
+        ];
+
+        const selectedSymptoms = new Set();
+        const collapsedGroups = new Set();
+        const quizAnswers = {};
+        let lastOutput = null;
+        let currentTab = "architecture";
+        let quizSubmitted = false;
+
+        const $ = (selector) => document.querySelector(selector);
+
+        function labelFor(id) {
+            const symptom = SYMPTOMS.find((item) => item.id === id);
+            return symptom ? symptom.label : id.replaceAll("_", " ");
+        }
+
+        function formatList(ids) {
+            if (!ids.length) return "None";
+            return ids.map(labelFor).join(", ");
+        }
+
+        function runInference(selected) {
+            const explanation = [];
+            const results = KNOWLEDGE_BASE.map((disease, index) => {
+                const matchedRequired = disease.required.filter((id) => selected.has(id));
+                const missedRequired = disease.required.filter((id) => !selected.has(id));
+                const matchedSupporting = disease.supporting.filter((id) => selected.has(id));
+                const requiredRatio = matchedRequired.length / disease.required.length;
+                const supportingRatio = matchedSupporting.length / disease.supporting.length;
+                const fired = requiredRatio >= 0.66;
+                const score = fired ? Math.round((requiredRatio * 0.74 + supportingRatio * 0.26) * 100) : 0;
+
+                const trace = {
+                    id: disease.id,
+                    name: disease.name,
+                    fired,
+                    score,
+                    matchedRequired,
+                    matchedSupporting,
+                    missedRequired,
+                    ruleNumber: index + 1
+                };
+                explanation.push(trace);
+
+                return {
+                    disease,
+                    fired,
+                    score,
+                    requiredRatio,
+                    supportingRatio,
+                    matchedRequired,
+                    matchedSupporting,
+                    missedRequired
+                };
+            })
+                .filter((item) => item.fired)
+                .sort((a, b) => b.score - a.score);
+
+            return {
+                results: results.slice(0, 3),
+                explanation,
+                factsUsed: selected.size,
+                rulesChecked: KNOWLEDGE_BASE.length
+            };
+        }
+
+        function renderSymptoms() {
+            const container = $("#symptom-groups");
+            container.innerHTML = "";
+
+            GROUPS.forEach((group) => {
+                const symptoms = SYMPTOMS.filter((item) => item.group === group);
+                const selectedCount = symptoms.filter((item) => selectedSymptoms.has(item.id)).length;
+                const groupEl = document.createElement("div");
+                groupEl.className = `group ${collapsedGroups.has(group) ? "collapsed" : ""}`;
+
+                const header = document.createElement("button");
+                header.type = "button";
+                header.className = "group-header";
+                header.setAttribute("aria-expanded", String(!collapsedGroups.has(group)));
+                header.innerHTML = `
+                    <span>${group}</span>
+                    <span class="group-meta">
+                        ${selectedCount ? `${selectedCount} selected` : `${symptoms.length} symptoms`}
+                        <span class="chevron">v</span>
+                    </span>
+                `;
+                header.addEventListener("click", () => {
+                    if (collapsedGroups.has(group)) collapsedGroups.delete(group);
+                    else collapsedGroups.add(group);
+                    renderSymptoms();
+                });
+
+                const chipGrid = document.createElement("div");
+                chipGrid.className = "chip-grid";
+
+                symptoms.forEach((symptom) => {
+                    const selected = selectedSymptoms.has(symptom.id);
+                    const chip = document.createElement("button");
+                    chip.type = "button";
+                    chip.className = `chip ${selected ? "selected" : ""}`;
+                    chip.setAttribute("aria-pressed", String(selected));
+                    chip.innerHTML = `<span class="check">${selected ? "✓" : ""}</span><span>${symptom.label}</span>`;
+                    chip.addEventListener("click", () => {
+                        if (selectedSymptoms.has(symptom.id)) selectedSymptoms.delete(symptom.id);
+                        else selectedSymptoms.add(symptom.id);
+                        lastOutput = null;
+                        renderAll();
+                    });
+                    chipGrid.appendChild(chip);
+                });
+
+                groupEl.appendChild(header);
+                groupEl.appendChild(chipGrid);
+                container.appendChild(groupEl);
+            });
+        }
+
+        function renderSelectedFacts() {
+            const container = $("#selected-facts");
+            const ids = Array.from(selectedSymptoms);
+            $("#fact-count").textContent = `${ids.length} ${ids.length === 1 ? "fact" : "facts"}`;
+            $("#run-btn").disabled = ids.length === 0;
+
+            if (!ids.length) {
+                container.textContent = "No symptoms selected.";
+                return;
+            }
+
+            container.innerHTML = ids
+                .map((id) => `<span class="fact-pill">${labelFor(id)}</span>`)
+                .join("");
+        }
+
+        function renderEmptyResults() {
+            $("#results-meta").textContent = selectedSymptoms.size
+                ? "Ready to run the engine."
+                : "Waiting for selected facts.";
+            $("#results-container").innerHTML = `
+                <div class="empty-state">
+                    <div>
+                        <strong>${selectedSymptoms.size ? "Facts selected" : "Start with symptoms"}</strong>
+                        <span>${selectedSymptoms.size ? "Click Run Inference Engine to evaluate the knowledge base." : "Choose symptoms from the left panel to build the fact set."}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResults(output) {
+            if (!output) {
+                renderEmptyResults();
+                return;
+            }
+
+            const container = $("#results-container");
+            const firedRules = output.explanation.filter((item) => item.fired).length;
+            $("#results-meta").textContent = `${firedRules} fired rules from ${output.rulesChecked} checked.`;
+
+            if (!output.results.length) {
+                container.innerHTML = `
+                    <div class="summary-strip">
+                        <div class="metric"><span>Facts</span><strong>${output.factsUsed}</strong></div>
+                        <div class="metric"><span>Rules</span><strong>${output.rulesChecked}</strong></div>
+                        <div class="metric"><span>Matches</span><strong>0</strong></div>
+                    </div>
+                    <div class="empty-state">
+                        <div>
+                            <strong>No rules satisfied</strong>
+                            <span>Try adding more critical symptoms or load a sample case.</span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const hasUrgentPattern = output.results.some((item) => ["cardiac_event", "meningitis"].includes(item.disease.id));
+            const alert = hasUrgentPattern
+                ? `<div class="alert">This prototype detected an urgent pattern. In real life, chest pain, breathing difficulty, confusion, or neck stiffness should be assessed by a qualified clinician immediately.</div>`
+                : "";
+
+            const resultCards = output.results.map((item, index) => {
+                const matched = [...item.matchedRequired, ...item.matchedSupporting];
+                const value = `${item.score}%`;
+                return `
+                    <article class="result-card" style="animation-delay: ${index * 70}ms;">
+                        <div class="result-top">
+                            <div>
+                                <h3>${item.disease.name}</h3>
+                                <p>${item.disease.category} rule set</p>
+                            </div>
+                            <div class="score-ring" style="--value: ${value};"><span>${value}</span></div>
+                        </div>
+                        <div class="progress" style="--value: ${value};"><span></span></div>
+                        <p class="description">${item.disease.description}</p>
+                        <div class="evidence-grid">
+                            <div class="evidence-box">
+                                <h4>Matched evidence</h4>
+                                <div class="mini-pills">
+                                    ${matched.length ? matched.map((id) => `<span class="mini-pill good">${labelFor(id)}</span>`).join("") : `<span class="mini-pill">None</span>`}
+                                </div>
+                            </div>
+                            <div class="evidence-box">
+                                <h4>Missing critical facts</h4>
+                                <div class="mini-pills">
+                                    ${item.missedRequired.length ? item.missedRequired.map((id) => `<span class="mini-pill missed">${labelFor(id)}</span>`).join("") : `<span class="mini-pill good">All required facts met</span>`}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="summary-strip">
+                    <div class="metric"><span>Facts</span><strong>${output.factsUsed}</strong></div>
+                    <div class="metric"><span>Rules</span><strong>${output.rulesChecked}</strong></div>
+                    <div class="metric"><span>Matches</span><strong>${output.results.length}</strong></div>
+                </div>
+                ${alert}
+                <div class="result-list">${resultCards}</div>
+            `;
+        }
+
+        function renderArchitecture() {
+            $("#trace-meta").textContent = "Architecture overview.";
+            $("#knowledge-content").innerHTML = `
+                <div class="arch-flow">
+                    <div class="flow-node">
+                        <strong>User Interface</strong>
+                        <span>Symptoms are selected as facts by the user.</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-node">
+                        <strong>Working Memory</strong>
+                        <span>The selected fact set is stored during inference.</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-node">
+                        <strong>Inference Engine</strong>
+                        <span>Forward chaining checks each IF-THEN disease rule.</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-node">
+                        <strong>Explanation Facility</strong>
+                        <span>The trace shows fired and discarded rules with evidence.</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTrace() {
+            if (!lastOutput) {
+                $("#trace-meta").textContent = "No inference run yet.";
+                $("#knowledge-content").innerHTML = `
+                    <div class="empty-state" style="min-height: 220px;">
+                        <div>
+                            <strong>No trace yet</strong>
+                            <span>Run the inference engine to inspect rule firing.</span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            $("#trace-meta").textContent = `${lastOutput.explanation.length} rules inspected.`;
+            $("#knowledge-content").innerHTML = `
+                <div class="trace-list">
+                    ${lastOutput.explanation.map((item) => `
+                        <article class="trace-card ${item.fired ? "fired" : ""}">
+                            <header>
+                                <strong>R${item.ruleNumber}: ${item.name}</strong>
+                                <span class="badge ${item.fired ? "brand" : ""}">${item.fired ? "Fired" : "Discarded"}</span>
+                            </header>
+                            <p>Score: ${item.score}%</p>
+                            <p>Matched: ${formatList([...item.matchedRequired, ...item.matchedSupporting])}</p>
+                            <p>Missing required: ${formatList(item.missedRequired)}</p>
+                        </article>
+                    `).join("")}
+                </div>
+            `;
+        }
+
+        function renderKnowledge() {
+            document.querySelectorAll(".tab-btn").forEach((button) => {
+                const active = button.dataset.tab === currentTab;
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-selected", String(active));
+            });
+
+            if (currentTab === "architecture") renderArchitecture();
+            else renderTrace();
+        }
+
+        function renderQuiz() {
+            const container = $("#quiz-questions");
+            container.innerHTML = "";
+
+            QUIZ.forEach((question, questionIndex) => {
+                const card = document.createElement("article");
+                card.className = "quiz-card";
+
+                const title = document.createElement("h3");
+                title.textContent = `${questionIndex + 1}. ${question.q}`;
+                card.appendChild(title);
+
+                const optionList = document.createElement("div");
+                optionList.className = "option-list";
+
+                question.options.forEach((option, optionIndex) => {
+                    const selected = quizAnswers[questionIndex] === optionIndex;
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "quiz-option";
+                    button.textContent = option;
+
+                    if (selected) button.classList.add("selected");
+                    if (quizSubmitted && optionIndex === question.a) button.classList.add("correct");
+                    if (quizSubmitted && selected && optionIndex !== question.a) button.classList.add("wrong");
+
+                    button.disabled = quizSubmitted;
+                    button.addEventListener("click", () => {
+                        quizAnswers[questionIndex] = optionIndex;
+                        renderQuiz();
+                    });
+
+                    optionList.appendChild(button);
+                });
+
+                card.appendChild(optionList);
+                container.appendChild(card);
+            });
+
+            const answered = Object.keys(quizAnswers).length;
+            $("#quiz-progress").textContent = `${answered} / ${QUIZ.length} answered`;
+            $("#submit-quiz").disabled = answered !== QUIZ.length || quizSubmitted;
+        }
+
+        function submitQuiz() {
+            if (Object.keys(quizAnswers).length !== QUIZ.length) return;
+
+            quizSubmitted = true;
+            const score = QUIZ.reduce((total, question, index) => total + (quizAnswers[index] === question.a ? 1 : 0), 0);
+            const percent = Math.round((score / QUIZ.length) * 100);
+            const message = percent >= 80
+                ? "Excellent understanding of expert systems."
+                : percent >= 50
+                    ? "Good start. Review the highlighted answers."
+                    : "Review the basics and try again.";
+
+            $("#quiz-score").textContent = `${score} / ${QUIZ.length}`;
+            $("#quiz-message").textContent = `${percent}% - ${message}`;
+            $("#score-box").style.display = "block";
+            $("#retry-quiz").style.display = "inline-flex";
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            Object.keys(quizAnswers).forEach((key) => delete quizAnswers[key]);
+            quizSubmitted = false;
+            $("#score-box").style.display = "none";
+            $("#retry-quiz").style.display = "none";
+            renderQuiz();
+        }
+
+        function renderAll() {
+            renderSymptoms();
+            renderSelectedFacts();
+            renderResults(lastOutput);
+            renderKnowledge();
+        }
+
+        $("#rule-count").textContent = `${KNOWLEDGE_BASE.length} rules`;
+
+        $("#run-btn").addEventListener("click", () => {
+            if (selectedSymptoms.size === 0) return;
+            lastOutput = runInference(selectedSymptoms);
+            currentTab = "trace";
+            renderAll();
+        });
+
+        $("#case-btn").addEventListener("click", () => {
+            selectedSymptoms.clear();
+            const sample = CASES[Math.floor(Math.random() * CASES.length)];
+            sample.forEach((id) => selectedSymptoms.add(id));
+            lastOutput = runInference(selectedSymptoms);
+            currentTab = "trace";
+            renderAll();
+        });
+
+        $("#reset-btn").addEventListener("click", () => {
+            selectedSymptoms.clear();
+            lastOutput = null;
+            currentTab = "architecture";
+            renderAll();
+        });
+
+        document.querySelectorAll(".tab-btn").forEach((button) => {
+            button.addEventListener("click", () => {
+                currentTab = button.dataset.tab;
+                renderKnowledge();
+            });
+        });
+
+        $("#submit-quiz").addEventListener("click", submitQuiz);
+        $("#retry-quiz").addEventListener("click", resetQuiz);
+
+        renderAll();
+        renderQuiz();
+    </script>
+</body>
+</html>
